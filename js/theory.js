@@ -14,15 +14,17 @@ export const SCALES={
 };
 export const STYLES=[
   {id:'auto',name:'Best fit',desc:'Let the app choose. Fewest sour notes over your chords.'},
-  {id:'rock',name:'Rock & Blues',sc:'minPent',home:'key',desc:'The classic solo box. Five gritty notes that suit most rock songs.'},
-  {id:'country',name:'Country & Happy',sc:'majPent',home:'major',desc:'Sweet and bright. Five notes that never sound sour in a cheerful song.'},
-  {id:'blues',name:'Blues',sc:'minBlues',home:'key',desc:'Rock & Blues plus one spicy blue note. Slide through it, don’t sit on it.'},
-  {id:'pop',name:'Pop & Folk',sc:'ionian',home:'major',desc:'The full major scale. Seven notes for singable melodies.'},
-  {id:'sad',name:'Sad & Moody',sc:'aeolian',home:'minor',desc:'Dark and dramatic. For minor-key ballads and heavier songs.'},
-  {id:'jazz',name:'Jazz & Funk',sc:'dorian',home:'minor',desc:'Smooth minor with a hopeful lift. Great for funky grooves.'},
-  {id:'jam',name:'Jam & Southern Rock',sc:'mixo',home:'major',desc:'Major with a laid-back flat 7. Long, loose jams.'}
+  {id:'rock',name:'Rock & Blues',sc:'minPent',home:'key',feel:{tone:'rock',strum:'eighths',bass:'eighths',drums:'rock'},desc:'The classic solo box. Five gritty notes that suit most rock songs.'},
+  {id:'country',name:'Country & Happy',sc:'majPent',home:'major',feel:{tone:'acoustic',strum:'folk',bass:'fifth',drums:'pop'},desc:'Sweet and bright. Five notes that never sound sour in a cheerful song.'},
+  {id:'blues',name:'Blues',sc:'minBlues',home:'key',feel:{tone:'blues',strum:'beats',bass:'fifth',drums:'shuffle'},desc:'Rock & Blues plus one spicy blue note. Slide through it, don’t sit on it.'},
+  {id:'pop',name:'Pop & Folk',sc:'ionian',home:'major',feel:{tone:'acoustic',strum:'pop',bass:'groove',drums:'pop'},desc:'The full major scale. Seven notes for singable melodies.'},
+  {id:'sad',name:'Sad & Moody',sc:'aeolian',home:'minor',feel:{tone:'acoustic',strum:'ballad',bass:'root',drums:'half'},desc:'Dark and dramatic. For minor-key ballads and heavier songs.'},
+  {id:'jazz',name:'Jazz & Funk',sc:'dorian',home:'minor',feel:{tone:'jazz',strum:'beats',bass:'walk',drums:'jazz'},desc:'Smooth minor with a hopeful lift. Great for funky grooves.'},
+  {id:'jam',name:'Jam & Southern Rock',sc:'mixo',home:'major',feel:{tone:'blues',strum:'folk',bass:'groove',drums:'rock'},desc:'Major with a laid-back flat 7. Long, loose jams.'}
 ];
 export const SBY=Object.fromEntries(STYLES.map(s=>[s.id,s]));
+/* backing band for plain chord mode: each Sound also picks a guitar tone, strum, bass and drums */
+export function styleFeel(id,pick){return (SBY[id]&&SBY[id].feel)||(SBY[pick]&&SBY[pick].feel)||SBY.pop.feel;}
 
 /* strum patterns: 8 eighth-note slots per bar. D = down, U = up, - = rest */
 export const STRUMS=[

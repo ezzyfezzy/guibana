@@ -1,9 +1,9 @@
 import {$, esc} from './dom.js';
-import {analyse, parseSong, STBY, BSBY, DRBY, LENS} from './theory.js';
+import {analyse, parseSong, styleFeel, STBY, BSBY, DRBY, LENS} from './theory.js';
 import {arrChords, buildSeq} from './arrangement.js';
 import {state, rt, save} from './state.js';
 import {spell, drawBoard} from './board.js';
-import {renderMix, renderToneSel, loadGroup, buildTone, currentTone} from './audio.js';
+import {renderMix, renderToneSel, loadGroup, buildTone, currentTone, setTone, neededGroups} from './audio.js';
 import {renderChips, markChips, renderReadout} from './readout.js';
 import {renderDropdown, initDropdown} from './dropdown.js';
 import {buildBlocks, renderTimeline, initSongMap} from './songmap.js';
@@ -36,9 +36,10 @@ function analyseSong(){
     else if(p.chords.some(c=>c.guess)){help.className='help'; help.textContent='Dashed chords use a type I guessed. The notes still work.';}
     else {help.className='help'; help.innerHTML='Separate chords with spaces, for example <code>Am F C G</code> or <code>E7 A7 B7</code>.';}
     if(list.length||!rt.chords.length){ if(!list.length) list=parseSong('A C D').chords; rt.chords=list; }
-    rt.seq=rt.chords.map((c,i)=>({c,idx:i,beats:4,strum:'beats',bass:'root',drums:'pop'}));
   } else rt.chords=list;
   rt.A=analyse(rt.chords,state.home);
+  if(!state.arr){ const f=styleFeel(state.style,rt.A.res.auto.pick);
+    rt.seq=rt.chords.map((c,i)=>({c,idx:i,beats:4,strum:f.strum,bass:f.bass,drums:f.drums})); }
   if(state.cur>=rt.chords.length) state.cur=0;
   rt.cur=rt.A.res[state.style];
 }
@@ -83,7 +84,11 @@ $('homeSel').onchange=e=>{state.home=e.target.value;save();analyseSong();renderA
 function renderAll(){buildBlocks();renderTimeline();renderMix();renderToneSel();renderSource();renderDropdown();renderChips();markChips();renderReadout();renderToggles();drawBoard();renderPlay();}
 
 /* ---------- wire up modules that need callbacks back into this composition root ---------- */
-initDropdown({renderAll});
+initDropdown({renderAll, onStyle(){
+  // in plain chord mode the Sound also changes the backing band; arrangements keep their own patterns
+  if(state.arr) return; analyseSong(); setTone(styleFeel(state.style,rt.A.res.auto.pick).tone);
+  neededGroups().forEach(g=>loadGroup(g).catch(()=>{}));
+}});
 initEditor({analyseSong, renderAll, stopPlay, startPlay, syncTempo});
 initSongLinks({analyseSong, renderAll, stopPlay, syncTempo});
 initSongMap({startPlay});
