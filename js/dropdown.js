@@ -3,8 +3,8 @@ import {STYLES, SBY, SCALES} from './theory.js';
 import {state, rt, save} from './state.js';
 import {spell} from './board.js';
 
-let _renderAll=()=>{};
-export function initDropdown({renderAll}){ _renderAll=renderAll; }
+let _renderAll=()=>{}, _onStyle=()=>{};
+export function initDropdown({renderAll,onStyle}){ _renderAll=renderAll; if(onStyle) _onStyle=onStyle; }
 
 function clockSVG(scKey,size){
   const iv=SCALES[scKey].iv, r=size/2-3.5, c=size/2; let h=`<svg class="clock" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">`;
@@ -29,7 +29,7 @@ function openDD(){ddOpen=true;$('ddPanel').hidden=false;$('ddBtn').setAttribute(
 function closeDD(focusBtn){ddOpen=false;$('ddPanel').hidden=true;$('ddBtn').setAttribute('aria-expanded','false');if(focusBtn)$('ddBtn').focus();}
 function setAct(){document.querySelectorAll('.opt').forEach((o,i)=>o.classList.toggle('act',i===act));
   const el=document.querySelectorAll('.opt')[act]; if(el){el.scrollIntoView({block:'nearest'});$('ddPanel').setAttribute('aria-activedescendant',el.id);}}
-function choose(id){state.style=id; rt.cur=rt.A.res[id]; save(); closeDD(true); _renderAll();}
+function choose(id){state.style=id; rt.cur=rt.A.res[id]; save(); closeDD(true); _onStyle(); _renderAll();}
 $('ddBtn').onclick=()=>ddOpen?closeDD():openDD();
 $('ddPanel').addEventListener('click',e=>{const o=e.target.closest('.opt');if(o)choose(o.dataset.id);});
 $('ddPanel').addEventListener('mousemove',e=>{const o=e.target.closest('.opt');if(!o)return;const i=STYLES.findIndex(s=>s.id===o.dataset.id);if(i!==act){act=i;setAct();}});
