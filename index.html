@@ -12,10 +12,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/tutorial.css">
 
 <div class="wrap">
   <header>
     <div class="brand"><h1>Gui<span>bana</span></h1><p class="tagline"><b>Gui</b>tar <b>ba</b>cktracking and <b>n</b>oodling <b>a</b>pp</p></div>
+    <button type="button" class="learnbtn" id="tutOpen" aria-expanded="false" aria-controls="tut"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3.5c2.5-1 5-1 7 .8 2-1.8 4.5-1.8 7-.8v11c-2.5-1-5-1-7 .8-2-1.8-4.5-1.8-7-.8zM9 4.3v11"/></svg>New to noodling? <b>Learn step by step</b></button>
     <p class="lede">Type your song's chords. You get one set of notes that sounds good over all of them. Gold notes belong to the chord playing right now, so land on those.</p>
   </header>
 
@@ -81,14 +83,14 @@
     </div>
   </section>
 
-  <section>
-    <div class="boardbar">
-      <div class="chips" id="chips" role="group" aria-label="Chord playing now"></div>
-      <div class="ctrls">
-        <label class="tempo"><span>Speed</span><input type="range" id="tempo" min="50" max="180" step="2"><output id="tempoOut"></output></label>
+  <section class="stage">
+    <div class="transport">
+      <div class="trow">
         <button class="play" id="play" type="button"></button>
+        <label class="tempo"><span>Speed</span><input type="range" id="tempo" min="50" max="180" step="2"><output id="tempoOut"></output></label>
+        <div class="pos" id="pos" hidden></div>
       </div>
-      <div class="pos" id="pos" hidden></div>
+      <div class="chips" id="chips" role="group" aria-label="Chord playing now"></div>
     </div>
     <div class="secwrap" id="secWrap" hidden>
       <div class="seccard" id="secCard" aria-live="polite">
@@ -98,24 +100,27 @@
       </div>
       <div class="timeline" id="timeline" role="group" aria-label="Song sections. Choose one to play from there."></div>
     </div>
-    <div class="boardbar">
-      <div class="ctrls">
-        <div class="seg" role="group" aria-label="How much of the neck">
-          <button id="vBox" type="button">Easy box</button>
-          <button id="vNeck" type="button">Whole neck</button>
+    <div class="boardcard">
+      <div class="viewbar">
+        <div class="vgroup"><span class="vlab" id="viewLab">Show</span>
+          <div class="seg" role="group" aria-labelledby="viewLab">
+            <button id="vBox" type="button">Easy box</button>
+            <button id="vNeck" type="button">Whole neck</button>
+          </div>
         </div>
-        <div class="seg" role="group" aria-label="Dot labels">
-          <button id="lbNotes" type="button">Note names</button>
-          <button id="lbDeg" type="button">Intervals</button>
+        <div class="vgroup"><span class="vlab" id="dotLab">Dots show</span>
+          <div class="seg" role="group" aria-labelledby="dotLab">
+            <button id="lbNotes" type="button">Note names</button>
+            <button id="lbDeg" type="button">Intervals</button>
+          </div>
+        </div>
+        <div class="vgroup"><span class="vlab"><span id="toneLab">Guitar tone</span><span class="snd" id="snd" aria-live="polite"></span></span>
+          <div class="seg tone" id="toneSel" role="group" aria-labelledby="toneLab"></div>
         </div>
       </div>
-      <div class="ctrls">
-        <span class="tonelab" id="toneLab">Guitar tone</span><span class="snd" id="snd" aria-live="polite"></span>
-        <div class="seg tone" id="toneSel" role="group" aria-labelledby="toneLab"></div>
-      </div>
+      <div class="boardscroll" id="boardScroll"><svg id="board" role="img" aria-label="Guitar fretboard in standard tuning"></svg></div>
+      <p class="scrollhint">Swipe the fretboard sideways to see the whole neck.</p>
     </div>
-    <div class="boardscroll" id="boardScroll"><svg id="board" role="img" aria-label="Guitar fretboard in standard tuning"></svg></div>
-    <p class="scrollhint">Swipe the fretboard sideways to see the whole neck.</p>
   </section>
 
   <section class="legend">
@@ -141,7 +146,8 @@
   <p class="foot credits">Guitar and bass samples from <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a> by Nicholas Brosowsky, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, re-encoded and trimmed. Drum kits from <a href="https://schristiancollins.com/generaluser.php" target="_blank" rel="noopener">GeneralUser GS</a> by S. Christian Collins.</p>
 </div>
 
-<dialog id="arr" aria-labelledby="arrH">
+<dialog id="arr" class="sidepanel" aria-labelledby="arrH">
+  <div class="sidesplitter" role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuemin="30" aria-valuemax="70" tabindex="0" title="Drag to resize · double-click for half"></div>
   <div class="dh">
     <h2 id="arrH">Arrangement</h2>
     <button class="x" id="arrX" type="button" aria-label="Close without saving">×</button>
@@ -199,7 +205,7 @@ Chords over lyrics, a chord chart or guitar tab…" aria-label="Chord sheet or t
   <div class="dfoot">
     <span class="total" id="arrTotal"></span>
     <div class="arrbtns">
-      <button class="btn" id="arrCancel" type="button">Cancel</button>
+      <button class="btn" id="arrCancel" type="button">Close</button>
       <button class="btn pri" id="arrSave" type="button">Save and play</button>
     </div>
   </div>
@@ -267,6 +273,220 @@ I'll paste a song below (chords over lyrics, a chord chart, or guitar tab). Retu
 
 ## The song
 [PASTE CHORD SHEET OR TAB HERE]</script>
+<div class="tutwin sidepanel" id="tut" role="dialog" aria-labelledby="tutH" hidden>
+  <div class="sidesplitter" role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuemin="30" aria-valuemax="70" tabindex="0" title="Drag to resize · double-click for half"></div>
+  <div class="tutbar" id="tutBar"><h2 id="tutH">Learn to noodle</h2><span class="tutgrip"></span><button type="button" class="tutx" id="tutX" aria-label="Close tutorial">×</button></div>
+  <div class="tutbody" id="tutBody">
+  <section class="hero">
+        <h2 class="sr">Learn to noodle</h2>
+    <p class="lede">Noodling means making up little melodies over a backing track. Nobody is born knowing how. You learn it by repeating a few simple moves until your fingers and ears do the work. These 7 lessons take you from "where do I even put my fingers?" to playing short solos over chord changes.</p>
+    <div class="facts">
+      <div><b>About 15 minutes</b><span>per lesson. Do one a day, or repeat one for a week.</span></div>
+      <div><b>No theory needed</b><span>You only need to know how to fret a note and read a fret number.</span></div>
+      <div><b>One rule</b><span>Go slow. Clean and slow beats fast and messy, every time.</span></div>
+    </div>
+    <div class="prog" aria-live="polite"><div class="progtrack"><div class="progbar" id="progBar"></div></div><span id="progTxt"></span></div>
+  </section>
+
+  <section class="card">
+    <h3>Before you start: how to read the fretboard</h3>
+    <p>The diagrams here look like the fretboard in the player. The <b>thin high e string is at the top</b> and the thick low E string at the bottom, the same way guitar tab is written. The numbers under the board are fret numbers.</p>
+    <div class="legend2">
+      <div><svg width="24" height="24"><rect x="1" y="1" width="22" height="22" rx="5" fill="var(--patina)" stroke="var(--patina-ink)" stroke-width="2"/></svg><span><b>Home note.</b> Ending here always sounds finished.</span></div>
+      <div><svg width="24" height="24"><circle cx="12" cy="12" r="11" fill="var(--brass)"/></svg><span><b>Gold: chord note.</b> Part of the chord playing now. Safe to hold.</span></div>
+      <div><svg width="24" height="24"><circle cx="12" cy="12" r="11" fill="var(--patina)"/></svg><span><b>Green: song note.</b> Fits the whole song. Use it to get between gold notes.</span></div>
+      <div><svg width="24" height="24"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--careful-text)" stroke-width="1.8" stroke-dasharray="3.2 2.4"/></svg><span><b>Dashed: careful.</b> Spicy. Slide through it, don't hold it.</span></div>
+    </div>
+    <p class="note">Every lesson has a <b>Load and play</b> button. It sets up the player with the right chords, Sound and speed and starts the loop. On a computer the tutorial sits beside the player, so you can read and play at the same time. Drag the line between them to make either side bigger. If you had your own arrangement open, the player offers to bring it back.</p>
+  </section>
+
+  <nav class="toc" aria-label="Lessons">
+    <a href="#l1"><i>1</i>Learn the box</a>
+    <a href="#l2"><i>2</i>Find home</a>
+    <a href="#l3"><i>3</i>Rhythm beats notes</a>
+    <a href="#l4"><i>4</i>Land on gold</a>
+    <a href="#l5"><i>5</i>Make it sing</a>
+    <a href="#l6"><i>6</i>Change the mood</a>
+    <a href="#l7"><i>7</i>Leave the box</a>
+  </nav>
+
+  <!-- 1 -->
+  <article class="lesson" id="l1">
+    <header><i>1</i><div><h3>Learn the box</h3><p class="goal">Goal: play the 12 notes of one shape without looking it up.</p></div></header>
+    <p>Almost every rock, blues and pop solo you've heard started in this shape. Guitarists call it "the box". It's five notes repeated across all six strings, two notes per string, sitting between frets 5 and 8. In the player it's the area marked <b>Start here</b>.</p>
+    <figure><svg class="fb" data-root="9" data-sc="0,3,5,7,10" data-lo="4" data-hi="8" role="img" aria-label="A minor pentatonic box, frets 5 to 8"></svg><figcaption>The A minor pentatonic box. Use your index finger for fret 5, ring finger for fret 7, pinky for fret 8.</figcaption></figure>
+    <pre class="tab" aria-label="Tab: the box from low to high">e|----------------------5-8-|
+B|------------------5-8-----|
+G|--------------5-7---------|
+D|----------5-7-------------|
+A|------5-7-----------------|
+E|--5-8---------------------|</pre>
+    <h4>Do this</h4>
+    <ol>
+      <li><b>Without the loop:</b> play the box from the low E string up to the high e string, then back down. One note per second. Say the fret numbers out loud: "five, eight, five, seven…"</li>
+      <li>Do it 5 times. Then try it with your eyes closed once.</li>
+      <li><b>With the loop:</b> load the exercise and press Play. Play one box note on every drum beat, up and down, nonstop.</li>
+    </ol>
+    <button type="button" class="btn pri try" data-ex="chords=Am&amp;sound=rock&amp;tempo=70&amp;view=box">Load and play <small>Am · Rock &amp; Blues · 70 BPM</small></button>
+    <p class="check"><b>You've got it when</b> you can play up and down along with the loop without stopping and without looking at the screen.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 2 -->
+  <article class="lesson" id="l2">
+    <header><i>2</i><div><h3>Find home</h3><p class="goal">Goal: make every little phrase sound finished.</p></div></header>
+    <p>Running up and down a scale sounds like an exercise, not music. The quickest fix is to know where <b>home</b> is. A melody that ends on the home note sounds like a full sentence. One that ends anywhere else sounds like a question. In this box, home is the note <b>A</b>, and it appears three times: the square dots.</p>
+    <figure><svg class="fb" data-root="9" data-sc="0,3,5,7,10" data-lo="4" data-hi="8" data-only="home" role="img" aria-label="Home notes in the box: low E string fret 5, D string fret 7, high e string fret 5"></svg><figcaption>The three home notes in the box: E string fret 5, D string fret 7, high e string fret 5.</figcaption></figure>
+    <h4>Three tiny phrases that end at home</h4>
+<pre class="tab">   Phrase 1           Phrase 2            Phrase 3
+e|------------|  e|--------------|  e|----------------|
+B|------------|  B|--------------|  B|--8-5-----------|
+G|------------|  G|--7-5---------|  G|------7-5-------|
+D|--5-7-------|  D|------7-------|  D|----------7-----|</pre>
+    <h4>Do this</h4>
+    <ol>
+      <li>Load the loop. Play Phrase 1, then let the A ring for a whole bar. Listen to how settled it sounds.</li>
+      <li>Play Phrase 1 again but stop on the 5 instead of the 7. Hear how it feels unfinished? That's the difference home makes.</li>
+      <li>Do the same with Phrases 2 and 3.</li>
+      <li><b>Your turn:</b> play any 3 or 4 box notes you like, then end on a square home dot. Make up 10 different ones.</li>
+    </ol>
+    <button type="button" class="btn pri try" data-ex="chords=Am&amp;sound=rock&amp;tempo=75&amp;view=box">Load and play <small>Am · Rock &amp; Blues · 75 BPM</small></button>
+    <p class="check"><b>You've got it when</b> you can make up a short phrase on the spot and land on a home note on purpose.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 3 -->
+  <article class="lesson" id="l3">
+    <header><i>3</i><div><h3>Rhythm beats notes</h3><p class="goal">Goal: sound musical with only one or two notes.</p></div></header>
+    <p>This is the biggest secret of good soloing: <b>how</b> you play matters more than <b>which</b> notes. Great players often repeat one note in a catchy rhythm. Beginners usually play nonstop, evenly, and too many notes. Silence is part of the music.</p>
+    <h4>Count along with the drums: "1 and 2 and 3 and 4 and"</h4>
+    <div class="rhythms">
+      <div><b>A</b><code>●·······</code><span>Hit on 1, let it ring</span></div>
+      <div><b>B</b><code>●···●···</code><span>On 1 and 3</span></div>
+      <div><b>C</b><code>●·●·●●··</code><span>1, 2, 3 and, rest</span></div>
+      <div><b>D</b><code>·●·●·●·●</code><span>Only the "ands" (off-beats)</span></div>
+    </div>
+    <h4>Do this</h4>
+    <ol>
+      <li><b>One note only:</b> play home (D string fret 7) in rhythm A for 4 bars, then B, then C, then D. Nothing else.</li>
+      <li><b>Two notes:</b> add fret 5 on the same string. Play the rhythms again, switching between the two notes however you like.</li>
+      <li><b>Question and answer:</b> play something for 2 bars, then <b>stay silent</b> for 2 bars. Repeat for a whole minute. The silence is hard. Do it anyway.</li>
+      <li><b>Copy yourself:</b> play a short idea, then play the exact same idea again. Repeating makes it sound like a real melody.</li>
+    </ol>
+    <button type="button" class="btn pri try" data-ex="chords=Am&amp;sound=rock&amp;tempo=80&amp;view=box">Load and play <small>Am · Rock &amp; Blues · 80 BPM</small></button>
+    <p class="check"><b>You've got it when</b> two notes and some silence start to sound like a riff, not a warm-up.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 4 -->
+  <article class="lesson" id="l4">
+    <header><i>4</i><div><h3>Land on gold</h3><p class="goal">Goal: make your notes follow the chords.</p></div></header>
+    <p>Now the backing track switches between two chords, Am and G. All box notes still fit, but some fit better: the <b>gold dots</b> are the notes of the chord playing right now, and they change when the chord changes. Landing on a gold note just as a new chord starts is what makes a solo sound like it belongs to the song.</p>
+    <div class="pair">
+      <figure><svg class="fb" data-root="9" data-sc="0,3,5,7,10" data-lo="4" data-hi="8" data-chord="9,0,4" role="img" aria-label="Gold notes over Am"></svg><figcaption>Over <b>Am</b>: A, C and E are gold.</figcaption></figure>
+      <figure><svg class="fb" data-root="9" data-sc="0,3,5,7,10" data-lo="4" data-hi="8" data-chord="7,11,2" role="img" aria-label="Gold notes over G"></svg><figcaption>Over <b>G</b>: G and D are gold.</figcaption></figure>
+    </div>
+    <p>The easiest trick: <b>G string fret 5</b> is gold over Am, and two frets up, <b>G string fret 7</b> is gold over G. The same goes for <b>B string fret 5 and fret 8</b>. Moving one finger a short way follows the chords.</p>
+    <h4>Do this</h4>
+    <ol>
+      <li>Load the loop. Play only G string fret 5 while Am plays and fret 7 while G plays. Hit the new note right on the "1" of each chord.</li>
+      <li>Watch the <b>Next</b> label in the player. It tells you which chord is coming, so you can get ready.</li>
+      <li>Now play freely with any box notes, but whenever the chord changes, be on a gold note.</li>
+      <li>Hold the gold note longer than the others. Short notes in between can be green.</li>
+    </ol>
+    <button type="button" class="btn pri try" data-ex="chords=Am%20G&amp;sound=rock&amp;tempo=70&amp;view=box">Load and play <small>Am G · Rock &amp; Blues · 70 BPM</small></button>
+    <p class="check"><b>You've got it when</b> you hit a gold note on most chord changes without stopping to think.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 5 -->
+  <article class="lesson" id="l5">
+    <header><i>5</i><div><h3>Make it sing</h3><p class="goal">Goal: add the moves that make guitar sound like guitar.</p></div></header>
+    <p>A note doesn't have to be picked and left alone. These moves give your melodies a voice. Learn one per day and use it in every phrase until it feels natural.</p>
+    <div class="moves">
+      <div><b>Slide</b> <code>/</code><p>Pick fret 5 on the D string and slide your finger up to 7 while it rings. Smooth and vocal.</p><pre class="tab mini">D|--5/7--</pre></div>
+      <div><b>Hammer-on</b> <code>h</code><p>Pick fret 5, then slam a finger onto fret 7 without picking again.</p><pre class="tab mini">G|--5h7--</pre></div>
+      <div><b>Pull-off</b> <code>p</code><p>Hold frets 5 and 8, pick, then flick the pinky off so fret 5 sounds.</p><pre class="tab mini">B|--8p5--</pre></div>
+      <div><b>Bend</b> <code>b</code><p>Pick G string fret 7 and push the string up until it sounds like fret 9. Use three fingers to push.</p><pre class="tab mini">G|--7b(9)--</pre></div>
+      <div><b>Vibrato</b> <code>~</code><p>On a long note, wiggle the string slightly up and down. Makes a held note come alive.</p><pre class="tab mini">D|--7~~~--</pre></div>
+    </div>
+    <h4>Your first real lick</h4>
+<pre class="tab">e|----------------------|
+B|----------------------|
+G|--7b(9)--7--5---------|
+D|-----------------7~~~-|</pre>
+    <p>Bend up, come back down, step down, land home with vibrato. Now <b>make it yours</b>: play it 4 times, and change one thing each time. Change the rhythm, add a rest, swap the last note for a different gold note, or start it on a different beat.</p>
+    <button type="button" class="btn pri try" data-ex="chords=Am%20G&amp;sound=rock&amp;tempo=80&amp;view=box">Load and play <small>Am G · Rock &amp; Blues · 80 BPM</small></button>
+    <p class="check"><b>You've got it when</b> a bend or slide shows up in your playing without you planning it.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 6 -->
+  <article class="lesson" id="l6">
+    <header><i>6</i><div><h3>Change the mood</h3><p class="goal">Goal: hear how other note sets change the feeling.</p></div></header>
+    <p>The <b>Sound</b> picker in the player swaps the set of notes, and in plain chord mode the backing band too. Each one has its own character. Play the same kind of phrases you already know and listen to how the mood changes.</p>
+    <div class="pair">
+      <figure><svg class="fb" data-root="9" data-sc="0,2,4,7,9" data-lo="4" data-hi="8" role="img" aria-label="A major pentatonic"></svg><figcaption><b>Country &amp; Happy</b>: same spot on the neck, different notes. Bright and sweet.</figcaption></figure>
+      <figure><svg class="fb" data-root="9" data-sc="0,3,5,6,7,10" data-lo="4" data-hi="8" data-blue="6" role="img" aria-label="A blues scale with the blue note"></svg><figcaption><b>Blues</b>: the box plus one "blue" note (dashed). Slide through it.</figcaption></figure>
+    </div>
+    <h4>Do this</h4>
+    <ol>
+      <li><b>Country:</b> load the A D E exercise. Learn the new shape slowly, like in lesson 1, then land on gold notes like in lesson 4.</li>
+      <li><b>Blues:</b> load the blues exercise. Slide from A string fret 5 through 6 to 7. That dirty sound in the middle is the blue note. Never stop on it.</li>
+      <li><b>Explore:</b> try Sad &amp; Moody and Jazz &amp; Funk from the Sound picker. Each one adds a couple of new dots to the box you already know.</li>
+    </ol>
+    <div class="trys">
+      <button type="button" class="btn pri try" data-ex="chords=A%20D%20E&amp;sound=country&amp;tempo=90&amp;view=box">Country <small>A D E · 90 BPM</small></button>
+      <button type="button" class="btn pri try" data-ex="chords=A7%20D7%20A7%20E7&amp;sound=blues&amp;tempo=75&amp;view=box">Blues <small>A7 D7 A7 E7 · 75 BPM</small></button>
+      <button type="button" class="btn try" data-ex="chords=Am%20F%20C%20G&amp;sound=sad&amp;tempo=70&amp;view=box">Sad &amp; Moody <small>Am F C G</small></button>
+      <button type="button" class="btn try" data-ex="chords=Am%20D&amp;sound=jazz&amp;tempo=85&amp;view=box">Jazz &amp; Funk <small>Am D</small></button>
+    </div>
+    <p class="check"><b>You've got it when</b> you can tell the moods apart by ear, and pick one that fits a song.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <!-- 7 -->
+  <article class="lesson" id="l7">
+    <header><i>7</i><div><h3>Leave the box</h3><p class="goal">Goal: use the whole neck, not just one spot.</p></div></header>
+    <p>The box is one window onto a pattern that covers the whole neck. Switch the player to <b>Whole neck</b> and you'll see the same notes repeating. You don't have to memorize it all. Grow outward from what you know, one neighbour at a time.</p>
+    <figure class="wide"><svg class="fb" data-root="9" data-sc="0,3,5,7,10" data-lo="0" data-hi="15" data-box="4-8" role="img" aria-label="A minor pentatonic across the whole neck with the box outlined"></svg><figcaption>Your box (outlined) and the same notes everywhere else. Square dots are home all over the neck.</figcaption></figure>
+    <h4>Do this</h4>
+    <ol>
+      <li><b>Find the next box up:</b> the notes between frets 7 and 10. Learn it slowly like in lesson 1. It shares notes with your first box, so you already know half of it.</li>
+      <li><b>Slide between boxes:</b> on the G string, slide from fret 7 to 9 and keep playing up there. Then slide back down.</li>
+      <li><b>Home hunt:</b> with the loop playing, find a square home dot somewhere new, like A string fret 12, and end a phrase there.</li>
+      <li><b>One-string solo:</b> play a whole solo on just the B string, moving up and down the neck. It forces you to travel.</li>
+    </ol>
+    <button type="button" class="btn pri try" data-ex="chords=Am%20G&amp;sound=rock&amp;tempo=80&amp;view=neck">Load and play <small>Am G · Whole neck · 80 BPM</small></button>
+    <p class="check"><b>You've got it when</b> you can start a phrase in one box and finish it in another.</p>
+    <label class="done"><input type="checkbox"> I've done this lesson</label>
+  </article>
+
+  <section class="card">
+    <h3>A 15-minute daily practice plan</h3>
+    <table class="plan">
+      <tr><th>3 min</th><td><b>Warm up.</b> Box up and down with the loop (lesson 1). Slower than you think.</td></tr>
+      <tr><th>5 min</th><td><b>Today's lesson.</b> Work on the one lesson you're on. Repeat a lesson as many days as you need.</td></tr>
+      <tr><th>5 min</th><td><b>Free play.</b> Type a song you like into the player and just noodle. No rules except: end on home, land on gold, leave space.</td></tr>
+      <tr><th>2 min</th><td><b>Keep one idea.</b> Play back the best little phrase you made today. Record it on your phone if you can.</td></tr>
+    </table>
+    <p class="note">Speed comes last. When something feels easy, move the <b>Tempo</b> slider up by 5 BPM. When it falls apart, move it back down.</p>
+  </section>
+
+  <section class="card">
+    <h3>When it doesn't sound right</h3>
+    <dl class="faq">
+      <dt>"It sounds like I'm practising a scale."</dt><dd>Play fewer notes, repeat ideas, and leave gaps. Go back to lesson 3.</dd>
+      <dt>"I hit a sour note."</dt><dd>Don't stop. Slide one fret up or down into a dot, and it sounds like you meant it. Most sour notes are one fret away from a good one.</dd>
+      <dt>"I get lost and don't know where I am."</dt><dd>Go to the nearest square home dot and start again from there. Home is your safe spot.</dd>
+      <dt>"The loop is too fast."</dt><dd>Drag the Tempo slider down to 60. Every guitarist practises slowly.</dd>
+      <dt>"My solos all sound the same."</dt><dd>Try a different Sound (lesson 6), start phrases on a different beat, or use another box (lesson 7).</dd>
+      <dt>"How do I use this on a real song?"</dt><dd>Type the song's chords into the player, or use <b>Build a song</b>. Guibana picks the notes that fit, and everything in these lessons works the same way.</dd>
+    </dl>
+  </section>
+
+  </div>
+</div>
 <script type="module" src="js/app.js"></script>
 
 </body>

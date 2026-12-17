@@ -1,3 +1,4 @@
+import {showPanel, panelClosed, isSmall} from './sidepanel.js';
 import {$, esc} from './dom.js';
 import {STRUMS, STBY, LENS, BASSES, BSBY, DRUMS, DRBY, SBY, parseSong} from './theory.js';
 import {clampN, newSet, cleanArr, toText, fromText, totalBeats, EXAMPLE} from './arrangement.js';
@@ -11,15 +12,23 @@ export function initEditor(deps){ _deps=deps; }
 let tab='ed';
 const dlg=$('arr');
 export function msg(t,err){$('arrMsg').textContent=t||''; $('arrMsg').className='msg'+(err?' err':'');}
+// opens as a side panel next to the player (see sidepanel.js), so the song keeps playing while you edit
+let parked=false; // draft kept when another side panel (the tutorial) took the space
 export function openArr(){
-  rt.draft=state.arr?JSON.parse(JSON.stringify(state.arr)):{name:'My song',sets:[Object.assign(newSet('Set 1'),{lines:[{chords:rt.chords.map(c=>c.name).join(' '),repeat:1}]})]};
-  rt.dirty=false; tab='ed'; msg(''); $('copyBox').hidden=true;
+  if(!(parked&&rt.draft)){
+    rt.draft=state.arr?JSON.parse(JSON.stringify(state.arr)):{name:'My song',sets:[Object.assign(newSet('Set 1'),{lines:[{chords:rt.chords.map(c=>c.name).join(' '),repeat:1}]})]};
+    rt.dirty=false; tab='ed'; msg(''); $('copyBox').hidden=true;
+  }
+  parked=false;
   $('arrName').value=rt.draft.name; renderTabs(); renderEditor(); renderTotal();
-  dlg.showModal();
+  showPanel(dlg,()=>{parked=true; dlg.close();}); dlg.show(); $('openArr').setAttribute('aria-expanded','true');
+  $('arrName').focus({preventScroll:true});
 }
-function closeArr(){dlg.close();}
+export function closeArr(){parked=false; dlg.close();}
+export const isArrOpen=()=>dlg.open;
+dlg.addEventListener('close',()=>{panelClosed(dlg); $('openArr').setAttribute('aria-expanded','false');});
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault(); closeArr(); $('openArr').focus();}});
 $('arrX').onclick=closeArr; $('arrCancel').onclick=closeArr;
-dlg.addEventListener('click',e=>{if(e.target===dlg)closeArr();});
 $('arrName').oninput=e=>{rt.draft.name=e.target.value;rt.dirty=true;};
 function renderTabs(){
   $('tabEd').setAttribute('aria-selected',tab==='ed'); $('tabTx').setAttribute('aria-selected',tab==='tx');
@@ -147,7 +156,7 @@ $('arrSave').onclick=()=>{
     a.sets.forEach(s=>s.lines=s.lines.filter(l=>parseSong(l.chords).chords.length));
     a.sets=a.sets.filter(s=>s.lines.length);
     if(!a.sets.length){msg('Add at least one line of chords first.',true);return;}
-    state.arr=a; state.cur=0; save(); closeArr();
+    state.arr=a; state.cur=0; save(); if(isSmall()) closeArr(); else {rt.draft=JSON.parse(JSON.stringify(a)); rt.dirty=false; msg('Saved. Playing your arrangement.');}
     _deps.stopPlay(); _deps.analyseSong(); _deps.renderAll(); _deps.startPlay(true);
   }catch(err){msg(err.message,true);}
 };
