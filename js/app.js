@@ -1,5 +1,5 @@
 import {$, esc} from './dom.js';
-import {analyse, parseSong, styleFeel, STBY, BSBY, DRBY, LENS} from './theory.js';
+import {analyse, parseSong, styleFeel, SBY, STBY, BSBY, DRBY, LENS} from './theory.js';
 import {arrChords, buildSeq} from './arrangement.js';
 import {state, rt, save} from './state.js';
 import {spell, drawBoard} from './board.js';
@@ -8,9 +8,10 @@ import {renderChips, markChips, renderReadout} from './readout.js';
 import {renderDropdown, initDropdown} from './dropdown.js';
 import {buildBlocks, renderTimeline, initSongMap} from './songmap.js';
 import {renderPlay, startPlay, stopPlay} from './playback.js';
-import {openArr, initEditor, renderTotal} from './editor.js';
+import {openArr, closeArr, isArrOpen, initEditor, renderTotal} from './editor.js';
 import {initSongLinks, fromHash} from './songlinks.js';
 import './ai-prompt.js';
+import {initTutorial} from './tutorial.js';
 
 /* ---------- song source: simple chords or arrangement ---------- */
 const PRESETS=['A C D','G C D','Am F C G','C G Am F','E A B','Dm7 G7 Cmaj7','Em C G D'];
@@ -61,7 +62,7 @@ $('dropArr').onclick=()=>{
   state.arr=null; if(names){state.song=names;$('song').value=names;}
   stopPlay(); analyseSong(); save(); renderAll();
 };
-$('openArr').onclick=()=>openArr();
+$('openArr').onclick=()=>isArrOpen()?closeArr():openArr();
 
 /* ---------- toggles ---------- */
 function renderToggles(){
@@ -92,6 +93,22 @@ initDropdown({renderAll, onStyle(){
 initEditor({analyseSong, renderAll, stopPlay, startPlay, syncTempo});
 initSongLinks({analyseSong, renderAll, stopPlay, syncTempo});
 initSongMap({startPlay});
+
+/* ---------- tutorial exercises: set up chords, Sound, tempo and view in place, then start the loop ---------- */
+function loadExercise(q){
+  const chords=q.get('chords'); if(!chords||!parseSong(chords).chords.length) return;
+  const prev={arr:state.arr,song:state.song,style:state.style,tempo:state.tempo,tone:state.tone,view:state.view,cur:state.cur};
+  stopPlay(); state.arr=null; state.song=chords; state.cur=0;
+  const snd=q.get('sound'); if(snd&&SBY[snd]){state.style=snd; if(SBY[snd].feel){state.tone=SBY[snd].feel.tone; if(rt.ctx) buildTone();}}
+  const bpm=+q.get('tempo'); if(bpm) state.tempo=Math.max(50,Math.min(180,Math.round(bpm)));
+  const v=q.get('view'); if(v==='box'||v==='neck') state.view=v;
+  save(); $('song').value=chords; analyseSong(); renderAll(); startPlay(true);
+  $('bannerTxt').textContent=`Exercise loaded: ${chords} at ${state.tempo} BPM.`;
+  $('bannerUndo').hidden=!prev.arr;
+  $('bannerUndo').onclick=()=>{stopPlay(); Object.assign(state,prev); save(); $('song').value=state.song; analyseSong(); renderAll(); $('banner').hidden=true;};
+  $('banner').hidden=false;
+}
+initTutorial({loadExercise});
 
 /* ---------- bootstrap ---------- */
 $('song').value=state.song;

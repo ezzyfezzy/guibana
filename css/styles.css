@@ -258,10 +258,8 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:8px;
 .foot{font-size:12.5px;color:var(--muted);margin:0}
 
 /* arrangement dialog */
-dialog#arr{border:0;padding:0;border-radius:18px;background:var(--surface);color:var(--ink);width:min(900px,calc(100vw - 24px));
-  max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog#arr{border:0;padding:0;background:var(--surface);color:var(--ink)}
 dialog#arr[open]{display:flex;flex-direction:column}
-dialog#arr::backdrop{background:var(--scrim)}
 .dh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.01em;flex:1;min-width:140px}
 .dh .x{border:0;background:transparent;font-size:22px;line-height:1;padding:4px 8px;border-radius:8px;color:var(--muted)}
@@ -320,7 +318,6 @@ dialog#arr::backdrop{background:var(--scrim)}
 .texthelp code{background:var(--surface2);padding:1px 5px;border-radius:4px}
 #copyBox{width:100%;min-height:120px;font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);padding:8px}
 @media (max-width:560px){
-  dialog#arr{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
   .dh,.dtools,.dbody,.dfoot{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
   .dh{padding-top:max(14px,env(safe-area-inset-top,0px))}
   .dfoot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
@@ -329,3 +326,59 @@ dialog#arr::backdrop{background:var(--scrim)}
 }
 @media (max-width:480px){#song{font-size:22px}.tile{width:52px}.tile .n{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* header: tutorial button */
+header .lede{flex-basis:100%;order:3}
+.learnbtn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:7px 15px 7px 12px;font-size:13.5px}
+.learnbtn b{color:var(--accent);font-weight:700}
+.learnbtn svg{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.learnbtn:hover{background:var(--surface)}
+.learnbtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)} .learnbtn[aria-expanded="true"] b{color:inherit} .learnbtn[aria-expanded="true"] svg{stroke:currentColor}
+
+/* stage: play-along card, then the fretboard card with its view toolbar */
+.stage{display:flex;flex-direction:column;gap:14px}
+.transport{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.stage .play{font-size:16px;padding:11px 22px;border-radius:12px;min-width:170px;justify-content:center}
+.stage .play svg{width:14px;height:14px}
+.stage .tempo{font-size:13.5px}
+.stage .tempo input{width:150px}
+.stage .pos{flex:1 1 220px;flex-basis:auto;text-align:left;margin:0;font-size:12.5px}
+.stage .chips{border-top:1px solid var(--line);padding-top:12px}
+.stage .chips .lab{flex-basis:100%;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.stage .secwrap{margin-bottom:0}
+.boardcard{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.viewbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.vgroup{display:flex;flex-direction:column;gap:5px}
+.vlab{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;align-items:baseline;gap:6px}
+.vlab .snd{margin-left:0;letter-spacing:0;text-transform:none;font-weight:500}
+.boardcard .boardscroll{margin:0 -4px}
+.boardcard .scrollhint{margin:0}
+@media (max-width:560px){.stage .play{flex:1 1 100%}.stage .tempo{flex:1 1 100%}.stage .tempo input{flex:1;width:auto}.transport,.boardcard{padding-inline:12px}}
+
+/* equal heights: song input + its buttons, and the Sound + Notes boxes */
+.songrow{align-items:stretch}
+.exdd{display:flex}
+.ex-btn{height:100%;padding-inline:14px;font-size:14px}
+.arrlink{padding-inline:14px}
+.soundnotes{align-items:stretch}
+.sounddd,.notesdd{display:flex;flex-direction:column}
+.sounddd>.dd,.notesdd>.dd{flex:1;display:flex;flex-direction:column}
+.sounddd .dd-btn,.notes-btn{flex:1}
+.chev-btn{top:50%;transform:translateY(-50%)}
+
+/* side panels (tutorial, arrangement editor): right part of the screen on desktop, full screen on phones */
+.sidepanel{position:fixed;z-index:60;inset:0 0 0 auto;margin:0;width:var(--sidew,50vw);max-width:none;height:100dvh;max-height:none;
+  border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:-8px 0 24px rgba(18,32,28,.08)}
+body.sidesplit{padding-right:calc(var(--sidew,50vw) + 16px)}
+body.sidedrag{user-select:none;cursor:col-resize}
+.sidesplitter{position:absolute;left:-6px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:2;touch-action:none}
+.sidesplitter::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:var(--line);transition:background .15s}
+.sidesplitter:hover::after,.sidesplitter:focus-visible::after,body.sidedrag .sidesplitter::after{background:var(--accent);height:72px;margin-top:-36px}
+dialog.sidepanel{overflow:visible}
+#openArr[aria-expanded="true"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:720px){
+  .sidepanel{width:100vw;border:0;box-shadow:none}
+  .sidesplitter{display:none}
+  body.sidefull{overflow:hidden}
+}
