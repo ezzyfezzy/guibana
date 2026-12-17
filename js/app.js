@@ -36,7 +36,7 @@ function analyseSong(){
     else if(p.chords.some(c=>c.guess)){help.className='help'; help.textContent='Dashed chords use a type I guessed. The notes still work.';}
     else {help.className='help'; help.innerHTML='Separate chords with spaces, for example <code>Am F C G</code> or <code>E7 A7 B7</code>.';}
     if(list.length||!rt.chords.length){ if(!list.length) list=parseSong('A C D').chords; rt.chords=list; }
-    rt.seq=rt.chords.map((c,i)=>({c,idx:i,beats:4,strum:'beats'}));
+    rt.seq=rt.chords.map((c,i)=>({c,idx:i,beats:4,strum:'beats',bass:'root',drums:'pop'}));
   } else rt.chords=list;
   rt.A=analyse(rt.chords,state.home);
   if(state.cur>=rt.chords.length) state.cur=0;
